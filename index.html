@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAINCOUVER OR SHINE | The Unhinged &amp; Heuristic AI Guide to Vancouver, BC</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      /* Requested Custom Brand Palette */
+      --turnkey-yellow: #FFD700;
+      --dark-vibes-yellow: #C5A000;
+      --knowledgeable-grey: #4A4A4A;
+      --dark-bandit-purple: #301934;
+      --deep-forest-green: #013220;
+      --oracle-speed-orange: #FF8C00;
+      --deep-research-orange: #CC5500;
+
+      /* Dynamic Theme Tokens (Dark Default) */
+      --bg-page: #180c1b;
+      --bg-surface: rgba(48, 25, 52, 0.85);
+      --bg-surface-alt: rgba(1, 50, 32, 0.65);
+      --text-main: #f8fafc;
+      --text-muted: #d1d5db;
+      --border-color: rgba(255, 215, 0, 0.25);
+      --header-bg: rgba(24, 12, 27, 0.9);
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f5f3ef;
+      --bg-surface: rgba(255, 255, 255, 0.94);
+      --bg-surface-alt: rgba(255, 248, 220, 0.85);
+      --text-main: #1f2937;
+      --text-muted: #4A4A4A;
+      --border-color: rgba(74, 74, 74, 0.2);
+      --header-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    [data-theme="rainbow"] {
+      --bg-surface: rgba(24, 14, 30, 0.72);
+      --bg-surface-alt: rgba(1, 50, 32, 0.68);
+      --text-main: #ffffff;
+      --text-muted: #f3f4f6;
+      --border-color: rgba(255, 255, 255, 0.28);
+      --header-bg: rgba(24, 14, 30, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Custom Canucks-Inspired Blue/Green/White C-Orca Inline SVG Cursor */
+    html, body {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2300205B' stroke='%23FFFFFF' stroke-width='2'/%3E%3Cpath d='M22 10.5A8.5 8.5 0 1 0 22 21.5L18.5 19A4.5 4.5 0 1 1 18.5 13Z' fill='%2300843D' stroke='%23FFFFFF' stroke-width='1.2'/%3E%3Cpath d='M16 7L19 10H14Z' fill='%23FFFFFF'/%3E%3C/svg%3E") 16 16, auto;
+    }
+
+    a, button, select, input, .clickable-item {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='15' fill='%2300843D' stroke='%23FFD700' stroke-width='2.5'/%3E%3Cpath d='M23.5 11A9 9 0 1 0 23.5 23L19.8 20.2A4.8 4.8 0 1 1 19.8 13.8Z' fill='%2300205B' stroke='%23FFFFFF' stroke-width='1.3'/%3E%3Ccircle cx='17' cy='17' r='2' fill='%23FFD700'/%3E%3C/svg%3E") 17 17, pointer !important;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+      transition: background-color 0.4s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* Animated, Easy-on-the-Eyes Rainbow Spectrum Background */
+    [data-theme="rainbow"] body {
+      background: linear-gradient(
+        125deg,
+        #301934,
+        #013220,
+        #4A4A4A,
+        #CC5500,
+        #C5A000,
+        #301934
+      );
+      background-size: 400% 400%;
+      animation: rainbowDrift 18s ease infinite;
+    }
+
+    @keyframes rainbowDrift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.3s ease;
+    }
+
+    .surface-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    .sticky-header {
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Hero Graffitied Skatepark & Urban Buildings Background */
+    .hero-banner {
+      background-image:
+        linear-gradient(135deg, rgba(48, 25, 52, 0.88) 0%, rgba(1, 50, 32, 0.68) 55%, rgba(204, 85, 0, 0.58) 100%),
+        url('https://images.unsplash.com/photo-1542358935-43098319343c?auto=format&fit=crop&w=1600&q=80');
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Subtle Pulse for Live Indicator */
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot {
+      animation: livePulse 2s ease-in-out infinite;
+    }
+
+    /* Leaflet Map Overrides */
+    #vancouver-map {
+      height: 520px;
+      width: 100%;
+      border-radius: 1rem;
+      z-index: 10;
+    }
+    .map-sidebar-list {
+      max-height: 455px;
+      overflow-y: auto;
+    }
+    .leaflet-popup-content-wrapper {
+      background: #1f1023;
+      color: #f8fafc;
+      border: 1px solid #FFD700;
+      border-radius: 12px;
+    }
+    .leaflet-popup-tip {
+      background: #1f1023;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #C5A000; border-radius: 9999px; }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .toast {
+      background: #301934;
+      color: #FFD700;
+      border: 1px solid #FF8C00;
+      padding: 0.75rem 1.25rem;
+      border-radius: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      animation: slideIn 0.25s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Toast Notification Container (No alert() used anywhere) -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Sticky Header with 3-Way Theme Toggle -->
+  <header class="sticky top-0 z-50 sticky-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg shadow-lg"
+             style="background: linear-gradient(135deg, #FFD700, #FF8C00); color: #301934;">
+          RS
+        </div>
+        <div>
+          <div class="font-black tracking-tight text-base sm:text-lg leading-none" style="color: #FFD700;">
+            RAINCOUVER <span style="color: #FF8C00;">OR SHINE</span>
+          </div>
+          <div class="text-[11px] opacity-80 font-medium">The Unhinged &amp; Heuristic AI Guide</div>
+        </div>
+      </a>
+
+      <!-- Nav Links (Desktop) -->
+      <nav class="hidden md:flex items-center gap-5 text-sm font-semibold opacity-90">
+        <a href="#weather" class="hover:text-[#FFD700] transition">Weather</a>
+        <a href="#anchor-desk" class="hover:text-[#FFD700] transition">Anchor Briefing</a>
+        <a href="#widgets" class="hover:text-[#FFD700] transition">Widgets</a>
+        <a href="#map" class="hover:text-[#FFD700] transition">85-Spot Map</a>
+        <a href="#neighborhoods" class="hover:text-[#FFD700] transition">Neighborhoods</a>
+      </nav>
+
+      <!-- 3-Way Theme Toggle: Light / Dark / Rainbow -->
+      <div class="flex items-center p-1 rounded-full border border-white/20 bg-black/25" role="group" aria-label="Theme Switcher">
+        <button data-theme-btn="light" class="theme-btn px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">
+          ☀️ Light
+        </button>
+        <button data-theme-btn="dark" class="theme-btn px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">
+          🌙 Dark
+        </button>
+        <button data-theme-btn="rainbow" class="theme-btn px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">
+          🌈 Spectrum
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero-banner relative text-white py-20 sm:py-28 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    <div class="max-w-5xl mx-auto text-center relative z-10">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-6 border border-[#FFD700]/40 bg-black/40 backdrop-blur">
+        <span class="w-2 h-2 rounded-full bg-[#FFD700] live-dot"></span>
+        <span>East Van to North Shore • Broadcast in 1080p Dampness</span>
+      </div>
+      <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-tight mb-5 drop-shadow-lg" style="color: #FFD700;">
+        Atmospheric Rivers &amp; Other Shenanigans
+      </h1>
+      <p class="text-base sm:text-xl max-w-3xl mx-auto text-gray-100 leading-relaxed mb-8 font-medium">
+        Welcome to the only city in North America where you can get mild hypothermia, pay $9 for an iced oat milk latte,
+        and dodge someone wearing $150 Lululemon yoga pants in the pouring rain—all on the same block.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="#anchor-desk" class="px-6 py-3 rounded-xl font-extrabold text-sm shadow-lg transition hover:scale-105"
+           style="background: linear-gradient(135deg, #FFD700, #FF8C00); color: #301934;">
+          Generate 500-Word Anchor Briefing
+        </a>
+        <a href="#map" class="px-6 py-3 rounded-xl font-bold text-sm border border-[#FFD700]/60 bg-black/40 hover:bg-black/60 transition">
+          Explore All 75 Map Spots
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-14">
+
+    <!-- 1. Live Weather Widget ("IT RAINS IN VANCOUVER!") -->
+    <section id="weather" class="surface-card rounded-3xl p-6 sm:p-8 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full"
+                style="background: #CC5500; color: #fff;">
+            Live Telemetry • No Umbrella Included
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-3">
+            IT RAINS IN VANCOUVER! <span class="text-base font-semibold opacity-75">(No, really, we checked.)</span>
+          </h2>
+        </div>
+        <button id="refresh-weather-btn"
+                class="self-start md:self-auto px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition hover:opacity-90 cursor-pointer flex items-center gap-2"
+                style="background: #FFD700; color: #301934;">
+          <span id="weather-spin">🔄</span> Refresh Dampness
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-5 rounded-2xl border border-white/15 bg-black/20">
+          <div class="text-xs font-semibold uppercase opacity-75 mb-1">Current Temperature</div>
+          <div id="w-temp" class="text-4xl font-black" style="color: #FFD700;">8.4°C</div>
+          <div id="w-desc" class="text-xs mt-2 opacity-90">Perpetually Soggy &amp; Crisp</div>
+        </div>
+
+        <div class="p-5 rounded-2xl border border-white/15 bg-black/20">
+          <div class="text-xs font-semibold uppercase opacity-75 mb-1">Humidity Level</div>
+          <div id="w-humidity" class="text-4xl font-black" style="color: #FF8C00;">91%</div>
+          <div class="text-xs mt-2 opacity-90">Basically swimming in air</div>
+        </div>
+
+        <div class="p-5 rounded-2xl border border-white/15 bg-black/20">
+          <div class="text-xs font-semibold uppercase opacity-75 mb-1">UV Index</div>
+          <div class="text-4xl font-black" style="color: #C5A000;">0.2</div>
+          <div class="text-xs mt-2 opacity-90">Literally Just Mood Lighting</div>
+        </div>
+
+        <div class="p-5 rounded-2xl border border-white/15 bg-black/20">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold uppercase opacity-75">Atmospheric River Threat</span>
+            <span id="w-threat-label" class="text-xs font-black" style="color: #FF8C00;">HIGH</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-black/40 overflow-hidden mt-3 mb-2">
+            <div id="w-threat-bar" class="h-full rounded-full transition-all duration-700"
+                 style="width: 78%; background: linear-gradient(90deg, #C5A000, #FF8C00, #CC5500);"></div>
+          </div>
+          <div id="w-source" class="text-[11px] opacity-75">Source: Fetching live data...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Gemini API Key Widget & AI Live News Studio -->
+    <section id="ai-news" class="surface-card rounded-3xl p-6 sm:p-8 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full"
+                style="background: #013220; color: #FFD700; border: 1px solid #FFD700;">
+            Heuristic AI + Live Gemini 2.5 Flash
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-3">
+            Live Vancouver Newsroom &amp; Satire Engine
+          </h2>
+          <p class="text-sm opacity-80 mt-1">
+            Enter your own Gemini API key for real-time AI news updates, or leave it blank to run our built-in Heuristic AI Mode instantly.
+          </p>
+        </div>
+        <div id="ai-mode-badge" class="self-start lg:self-auto px-4 py-2 rounded-xl text-xs font-bold border border-[#FFD700]/40 bg-black/25">
+          Mode: <span style="color: #FFD700;">Heuristic AI (No Key Needed)</span>
+        </div>
+      </div>
+
+      <!-- API Key Control Panel -->
+    <!-- 2. Evening Anchor Desk: 500-Word News Briefing & Gemini API Key Widget -->
+    <section id="anchor-desk" class="surface-card rounded-3xl p-6 sm:p-8 shadow-xl border-2" style="border-color: rgba(255,215,0,0.35);">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full flex items-center gap-1.5"
+                  style="background: #CC5500; color: #fff;">
+              <span class="w-2 h-2 rounded-full bg-white live-dot"></span> ON AIR • EVENING ANCHOR DESK
+            </span>
+            <span class="text-xs font-bold px-3 py-1 rounded-full border border-[#FFD700]/40 bg-black/30" style="color:#FFD700;">
+              Heuristic AI + Gemini 2.5 Flash
+            </span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black mt-3">
+            Official 500-Word Vancouver News Anchor Briefing
+          </h2>
+          <p class="text-sm opacity-80 mt-1">
+            Select a broadcast desk below and click generate for a full ~500-word anchor report covering <strong>Municipal/BC Government</strong>,
+            <strong>Weather</strong>, <strong>Sports</strong>, and <strong>Neighborhood updates</strong>. Works instantly with zero API key!
+          </p>
+        </div>
+        <div id="ai-mode-badge" class="self-start lg:self-auto px-4 py-2 rounded-xl text-xs font-bold border border-[#FFD700]/40 bg-black/25">
+          Mode: <span style="color: #FFD700;">Heuristic AI Anchor (No Key Needed)</span>
+        </div>
+      </div>
+
+      <!-- Briefing Topic Selector -->
+      <div class="flex flex-wrap gap-2 mb-5" id="briefing-topic-selector">
+        <button type="button" data-topic="evening" class="topic-btn px-4 py-2 rounded-full text-xs font-extrabold transition"
+                style="background: #FFD700; color: #301934;">📺 Evening News Desk</button>
+        <button type="button" data-topic="sports" class="topic-btn px-4 py-2 rounded-full text-xs font-bold border border-white/25 hover:bg-white/10 transition">
+          🏒 Canucks &amp; Sports</button>
+        <button type="button" data-topic="weather" class="topic-btn px-4 py-2 rounded-full text-xs font-bold border border-white/25 hover:bg-white/10 transition">
+          🌧️ Atmospheric River Watch</button>
+        <button type="button" data-topic="transit" class="topic-btn px-4 py-2 rounded-full text-xs font-bold border border-white/25 hover:bg-white/10 transition">
+          🚇 Housing &amp; Transit</button>
+      </div>
+
+      <!-- API Key & Trigger Panel -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 p-5 rounded-2xl border border-white/15 bg-black/25 mb-6">
+        <div class="lg:col-span-5">
+          <label for="gemini-key-input" class="block text-xs font-bold uppercase tracking-wider mb-1.5 opacity-85">
+            Gemini API Key (Optional • Stored Locally Only)
+          </label>
+          <div class="flex gap-2">
+            <input
+              id="gemini-key-input"
+              type="password"
+              placeholder="AIzaSy... (leave blank for Heuristic AI)"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-black/40 border border-white/20 text-white focus:outline-none focus:border-[#FFD700]"
+            />
+            <button id="toggle-key-btn" type="button"
+                    class="px-3 py-2.5 rounded-xl text-xs font-bold border border-white/20 hover:bg-white/10 transition">
+              Show
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 flex items-end gap-2">
+          <button id="save-key-btn" type="button"
+                  class="w-full px-4 py-2.5 rounded-xl text-xs font-bold border border-[#FFD700]/50 text-[#FFD700] hover:bg-[#FFD700]/15 transition">
+            Save API Key
+          </button>
+        </div>
+
+        <div class="lg:col-span-4 flex items-end">
+          <button id="generate-briefing-btn" type="button"
+                  class="w-full px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg transition hover:scale-[1.02]"
+                  style="background: linear-gradient(135deg, #FFD700, #FF8C00); color: #301934;">
+            🎙️ Generate 500-Word Anchor Briefing
+          </button>
+        </div>
+      </div>
+
+      <!-- Broadcast Teleprompter Output Box -->
+      <div class="rounded-2xl border border-white/15 bg-black/35 p-6 sm:p-8 shadow-inner">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-white/15">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+            <span class="px-2.5 py-1 rounded bg-[#00205B] text-white border border-white/25">STUDIO 604</span>
+            <span id="briefing-source" class="opacity-80">Source: Standby</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-bold">
+            <span id="briefing-wordcount" class="px-3 py-1 rounded-full bg-[#013220] text-[#FFD700] border border-[#FFD700]/40">
+              0 Words
+            </span>
+            <span id="briefing-timestamp" class="opacity-75">Awaiting broadcast...</span>
+          </div>
+        </div>
+
+        <div id="briefing-output" class="space-y-4 text-sm sm:text-base leading-relaxed font-normal text-gray-100">
+          <p class="opacity-75 italic">
+            Choose a desk topic above and click <strong>"Generate 500-Word Anchor Briefing"</strong> to launch the live Raincouver Broadcast.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Vancouver Survival Widgets Hub -->
+    <section id="widgets" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Widget A: Raincouver Outfit & Umbrella Survival Calculator -->
+      <div class="surface-card rounded-3xl p-6 shadow-xl flex flex-col justify-between">
+        <div>
+          <span class="text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full"
+                style="background: #013220; color: #FFD700; border: 1px solid #FFD700;">
+            Survival Widget
+          </span>
+          <h3 class="text-xl font-black mt-3">Raincouver Outfit Calculator</h3>
+          <p class="text-xs opacity-80 mt-1 mb-4">Slide the rain intensity to get your official East Van / Downtown wardrobe mandate.</p>
+          <div class="space-y-3">
+            <div class="flex justify-between text-xs font-bold">
+              <span>Precipitation Intensity</span>
+              <span id="rain-slider-val" style="color: #FFD700;">65% (Steady Drizzle)</span>
+            </div>
+            <input id="rain-slider" type="range" min="0" max="100" value="65"
+                   class="w-full accent-[#FFD700]" />
+            <div id="outfit-result" class="p-4 rounded-2xl bg-black/30 border border-white/15 text-sm font-medium leading-relaxed">
+      <!-- Widget B: Live SkyTrain & Transit Pulse (Real TransLink API + Schedule Engine) -->
+      <div class="surface-card rounded-3xl p-6 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full"
+                style="background: #00205B; color: #fff; border: 1px solid #FFD700;">
+            TransLink Live Desk
+          </span>
+          <button id="refresh-transit-btn" type="button" class="text-xs font-bold underline" style="color:#FFD700;">Refresh</button>
+        </div>
+        <h3 class="text-xl font-black mt-3">SkyTrain, SeaBus &amp; Bus Pulse</h3>
+        <div class="flex gap-2 mt-3">
+          <input id="translink-key-input" type="password" placeholder="Optional TransLink RTTI API Key"
+                 class="w-full px-2.5 py-1.5 rounded-lg text-[11px] bg-black/40 border border-white/20 text-white focus:outline-none focus:border-[#FFD700]" />
+          <button id="save-translink-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-[#FFD700]/50 text-[#FFD700] hover:bg-[#FFD700]/15 transition shrink-0">Save</button>
+        </div>
+        <div id="transit-source-label" class="text-[10px] opacity-70 mt-1.5">Mode: Schedule-Aware Telemetry</div>
+        <div id="transit-list" class="mt-3 space-y-2 text-xs">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Widget C: Vancouver Slang Translator -->
+      <div class="surface-card rounded-3xl p-6 shadow-xl flex flex-col justify-between">
+        <div>
+          <span class="text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full"
+                style="background: #CC5500; color: #fff;">
+            Local Dialect
+          </span>
+          <h3 class="text-xl font-black mt-3">604 Slang Decoder</h3>
+          <p class="text-xs opacity-80 mt-1 mb-3">Click any term to decode what Vancouverites actually mean.</p>
+          <div class="flex flex-wrap gap-2 mb-4" id="slang-buttons"></div>
+          <div id="slang-output" class="p-4 rounded-2xl bg-black/30 border border-white/15 text-sm leading-relaxed">
+            Pick a phrase above to translate it into plain English.
+          </div>
+    <!-- 4. Interactive Leaflet.js Map (100 Categorized Locations) -->
+    <section id="map" class="surface-card rounded-3xl p-6 sm:p-8 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+        <div>
+          <span class="text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full"
+                style="background: #301934; color: #FFD700; border: 1px solid #C5A000;">
+            Interactive Survival Map • 100 Categorized Locations
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-3">
+            100 Spots: Local Secrets, Tourism, Sports, Hideaways &amp; Music
+          </h2>
+        </div>
+
+        <!-- Category Filter Buttons -->
+        <div class="flex flex-wrap gap-2" id="map-filters">
+          <button data-filter="all" class="map-filter-btn px-3.5 py-2 rounded-full text-xs font-extrabold transition"
+                  style="background: #FFD700; color: #301934;">All 100</button>
+          <button data-filter="secret" class="map-filter-btn px-3.5 py-2 rounded-full text-xs font-bold border border-white/25 hover:bg-white/10 transition">
+            🟣 Local Secrets (25)
+          </button>
+          <button data-filter="tourism" class="map-filter-btn px-3.5 py-2 rounded-full text-xs font-bold border border-white/25 hover:bg-white/10 transition">
+            🟠 Tourism (20)
+          </button>
+          <button data-filter="sports" class="map-filter-btn px-3.5 py-2 rounded-full text-xs font-bold border border-white/25 hover:bg-white/10 transition">
+            🟢 Sports (10)
+          </button>
+          <button data-filter="hideaway" class="map-filter-btn px-3.5 py-2 rounded-full text-xs font-bold border border-white/25 hover:bg-white/10 transition">
+            🔵 Hideaways (25)
+          </button>
+          <button data-filter="music" class="map-filter-btn px-3.5 py-2 rounded-full text-xs font-bold border border-white/25 hover:bg-white/10 transition">
+            🟡 Music (20)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Map Canvas -->
+        <div class="lg:col-span-8">
+          <div id="vancouver-map" class="border-2 border-[#C5A000] shadow-inner"></div>
+          <div class="flex flex-wrap items-center gap-4 mt-3 text-xs font-semibold opacity-85">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block" style="background:#7c3aed; border:1px solid #fff;"></span> Local Secrets (25)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block" style="background:#FF8C00; border:1px solid #fff;"></span> Tourism (20)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block" style="background:#00843D; border:1px solid #fff;"></span> Sports (10)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block" style="background:#0ea5e9; border:1px solid #fff;"></span> Hideaways (25)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block" style="background:#FFD700; border:1px solid #301934;"></span> Music (20)</span>
+          </div>
+        </div>
+
+        <!-- Searchable Sidebar List -->
+        <div class="lg:col-span-4 flex flex-col bg-black/25 border border-white/15 rounded-2xl p-4">
+          <input
+            id="map-search-input"
+            type="text"
+            placeholder="Search 100 spots (e.g. Rogers, vinyl, cove)..."
+            class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-black/40 border border-white/20 text-white mb-3 focus:outline-none focus:border-[#FFD700]"
+          />
+          <div id="map-count-label" class="text-[11px] font-bold uppercase tracking-wider opacity-75 mb-2">
+            Showing 100 of 100 locations
+          </div>
+          <div id="map-sidebar-list" class="map-sidebar-list space-y-2 pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Detailed Neighborhood Comparison Grid -->
+    <section id="neighborhoods" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full"
+              style="background: #FF8C00; color: #301934;">
+          Field Guide to the Vibes
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black mt-3">
+          Vancouver Neighborhood Comparison Guide
+        </h2>
+        <p class="text-sm opacity-80 mt-2">Honest, affectionate field notes from the North Shore peaks to the Fraser River.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <article class="surface-card rounded-2xl p-6">
+          <h3 class="text-lg font-black" style="color:#FFD700;">Downtown &amp; West End</h3>
+          <p class="text-sm opacity-85 mt-2 leading-relaxed">Glass towers, oceanfront sunsets at English Bay, Stanley Park at your doorstep, and $18 avocado toast that somehow still has a line out the door.</p>
+        </article>
+        <article class="surface-card rounded-2xl p-6">
+          <h3 class="text-lg font-black" style="color:#FF8C00;">East Vancouver (The Drive / Main)</h3>
+          <p class="text-sm opacity-85 mt-2 leading-relaxed">Vibrant murals, indie coffee roasters, craft breweries, Italian delis, and neighborhoods where everybody has a cool tattoo and a strong opinion about patios.</p>
+        </article>
+        <article class="surface-card rounded-2xl p-6">
+          <h3 class="text-lg font-black" style="color:#34d399;">North Vancouver</h3>
+          <p class="text-sm opacity-85 mt-2 leading-relaxed">Gore-Tex headquarters. Trail runners, mountain bikers, Lonsdale Quay views, and people who casually hike 2,830 stairs before breakfast.</p>
+        </article>
+        <article class="surface-card rounded-2xl p-6">
+          <h3 class="text-lg font-black" style="color:#C5A000;">Kitsilano &amp; Fairview</h3>
+          <p class="text-sm opacity-85 mt-2 leading-relaxed">Beach volleyball, saltwater swimming, yoga mats slung across every shoulder, and scenic seawall walks with sweeping mountain backdrops.</p>
+        </article>
+        <article class="surface-card rounded-2xl p-6">
+          <h3 class="text-lg font-black" style="color:#FFD700;">South Vancouver &amp; River District</h3>
+          <p class="text-sm opacity-85 mt-2 leading-relaxed">Incredible dim sum, quiet tree-lined blocks, Fraser River boardwalks, and the rare urban legend known as "free street parking."</p>
+        </article>
+        <article class="surface-card rounded-2xl p-6">
+          <h3 class="text-lg font-black" style="color:#FF8C00;">Downtown Eastside &amp; Hastings</h3>
+          <p class="text-sm opacity-85 mt-2 leading-relaxed">Vancouver's raw, resilient heart. Historic architecture, mutual aid, community kitchens, and a reminder to lead with empathy and compassion every single day.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-16 border-t border-white/15 bg-black/30 py-10 px-4 text-center">
+    <div class="max-w-5xl mx-auto space-y-4">
+      <div class="font-black text-lg" style="color: #FFD700;">
+        RAINCOUVER OR SHINE — Don't Be a Drip, Come Visit!
+      </div>
+      <div class="flex flex-wrap justify-center gap-2 text-[11px] font-bold">
+        <span class="px-2.5 py-1 rounded-full" style="background:#FFD700; color:#301934;">TurnKey Yellow</span>
+        <span class="px-2.5 py-1 rounded-full" style="background:#C5A000; color:#180c1b;">Dark Vibes Yellow</span>
+        <span class="px-2.5 py-1 rounded-full" style="background:#4A4A4A; color:#fff;">Knowledgeable Grey</span>
+        <span class="px-2.5 py-1 rounded-full border border-white/25" style="background:#301934; color:#FFD700;">Dark Bandit Purple</span>
+        <span class="px-2.5 py-1 rounded-full" style="background:#013220; color:#fff;">Deep Forest Green</span>
+        <span class="px-2.5 py-1 rounded-full" style="background:#FF8C00; color:#301934;">Oracle Speed Orange</span>
+        <span class="px-2.5 py-1 rounded-full" style="background:#CC5500; color:#fff;">Deep Research Orange</span>
+      </div>
+      <p class="text-xs opacity-65">
+        Built with love, dry humor, Leaflet.js, Open-Meteo live telemetry, and optional Gemini 2.5 Flash integration.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // -----------------------------------------
+    // 1. Toast Notification Helper (No alert())
+    // -----------------------------------------
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // -----------------------------------------
+    // 2. 3-Way Theme Toggle (Light / Dark / Rainbow)
+    // -----------------------------------------
+    const htmlEl = document.documentElement;
+    const themeButtons = document.querySelectorAll('[data-theme-btn]');
+
+    function applyTheme(theme) {
+      htmlEl.setAttribute('data-theme', theme);
+      localStorage.setItem('raincouver_theme', theme);
+      themeButtons.forEach((btn) => {
+        const isActive = btn.dataset.themeBtn === theme;
+        if (isActive) {
+          btn.style.background = '#FFD700';
+          btn.style.color = '#301934';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = 'inherit';
+        }
+      });
+    }
+
+    themeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.themeBtn);
+        showToast(`Theme switched to ${btn.textContent.trim()}`);
+      });
+    });
+
+    const savedTheme = localStorage.getItem('raincouver_theme') || 'dark';
+    applyTheme(savedTheme);
+
+    // -----------------------------------------
+    // 3. Live Weather Widget (Open-Meteo + Fallback)
+    // -----------------------------------------
+    const funnyRainStatuses = [
+      'Slightly Moist & Dramatic',
+      'Atmospheric River Warm-Up',
+      '50 Shades of Damp',
+      'Gore-Tex Mandatory',
+      'Salmon Are Building Arks',
+      'Suspiciously Dry (Panic!)'
+    ];
+
+    async function fetchWeather() {
+      const tempEl = document.getElementById('w-temp');
+      const humEl = document.getElementById('w-humidity');
+      const descEl = document.getElementById('w-desc');
+      const barEl = document.getElementById('w-threat-bar');
+      const labelEl = document.getElementById('w-threat-label');
+      const srcEl = document.getElementById('w-source');
+
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=49.2827&longitude=-123.1207&current=temperature_2m,relative_humidity_2m,precipitation,rain';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Network issue');
+        const data = await res.json();
+        const current = data.current;
+
+        tempEl.textContent = `${current.temperature_2m.toFixed(1)}°C`;
+        humEl.textContent = `${current.relative_humidity_2m}%`;
+        const raining = (current.precipitation || 0) > 0 || (current.rain || 0) > 0;
+        const threat = raining ? Math.min(98, 65 + current.relative_humidity_2m / 4) : Math.max(25, current.relative_humidity_2m - 25);
+
+        barEl.style.width = `${Math.round(threat)}%`;
+        labelEl.textContent = threat > 75 ? 'EXTREME' : threat > 45 ? 'HIGH' : 'MODERATE';
+        descEl.textContent = raining
+          ? funnyRainStatuses[Math.floor(Math.random() * 5)]
+          : 'Suspiciously Dry (Take a photo immediately!)';
+        srcEl.textContent = `Source: Live Open-Meteo • Updated ${new Date().toLocaleTimeString()}`;
+      } catch (err) {
+        tempEl.textContent = '8.2°C';
+        humEl.textContent = '89%';
+        barEl.style.width = '82%';
+        labelEl.textContent = 'HIGH';
+        descEl.textContent = funnyRainStatuses[Math.floor(Math.random() * funnyRainStatuses.length)];
+        srcEl.textContent = 'Source: Heuristic Fallback (Rain never lies)';
+      }
+    }
+
+    document.getElementById('refresh-weather-btn').addEventListener('click', () => {
+      fetchWeather();
+      showToast('Recalculating Vancouver dampness levels...');
+    });
+    fetchWeather();
+
+    // -----------------------------------------
+    // 4. Gemini API Key & 500-Word Anchor Briefing Engine
+    // -----------------------------------------
+    const keyInput = document.getElementById('gemini-key-input');
+    const toggleKeyBtn = document.getElementById('toggle-key-btn');
+    const saveKeyBtn = document.getElementById('save-key-btn');
+    const generateBriefingBtn = document.getElementById('generate-briefing-btn');
+    const modeBadge = document.getElementById('ai-mode-badge');
+    const briefingOutput = document.getElementById('briefing-output');
+    const briefingWordcount = document.getElementById('briefing-wordcount');
+    const briefingTimestamp = document.getElementById('briefing-timestamp');
+    const briefingSource = document.getElementById('briefing-source');
+    let activeBriefingTopic = 'evening';
+
+    const heuristicBriefings = {
+      evening: `Good evening, Vancouver, and welcome to the Raincouver or Shine Evening Anchor Briefing, broadcasting live from Studio 604 overlooking the misty peaks of the North Shore. I am your anchor, bringing you a comprehensive look at this week's top stories across municipal politics, Metro Vancouver weather, local sports, and the vibrant neighborhoods that keep this coastal city running.
+
+We begin tonight at City Hall, where municipal and provincial officials continue high-stakes discussions surrounding housing density, transit expansion, and infrastructure funding. City Council spent much of the week reviewing rezoning proposals tied to the Broadway Subway extension and future SkyTrain corridors, balancing urgent calls for affordable rental supply with neighborhood feedback regarding parking, green space, and construction disruption. Meanwhile, TransLink and BC Transit planners reiterated that regional ridership remains strong, urging commuters to watch for evening maintenance adjustments along the Expo and Canada Lines as crews upgrade switches and drainage systems ahead of peak winter demand.
+
+Turning to the weather desk, Metro Vancouver is once again firmly in the grip of the Pacific Northwest's signature atmospheric rhythm. Environment Canada monitors report a steady parade of moisture-laden systems brushing the South Coast, keeping rainfall totals elevated across Burnaby, East Vancouver, and the North Shore mountains. Those towering peaks continue to capture the lion's share of incoming precipitation, adding fresh snowpack above the alpine line while leaving the valley floor in a familiar cycle of crisp drizzle, overcast skies, and brisk evening gusts along English Bay. Our meteorological tip for the week remains simple: layer wisely, keep waterproof footwear by the door, and treat every fifteen-minute break in the clouds as a major civic holiday.
+
+In sports, the city's pulse beats blue and green as the Vancouver Canucks continue a demanding stretch of the NHL schedule at Rogers Arena. Coaches have emphasized disciplined puck management, tighter neutral-zone coverage, and sharper special-teams execution as the club battles for critical Western Conference points in front of energized downtown crowds. Just down the highway, the Abbotsford Canucks are showcasing promising young depth in the AHL, giving local hockey fans plenty to cheer about for the future. Over at BC Place, Vancouver Whitecaps FC supporters are closely tracking roster moves and preseason preparations, while BC Lions management remains focused on building an explosive lineup for the upcoming CFL campaign.
+
+Finally, across our communities, resilience and creativity remain on full display. From independent cafes and block-long murals along Commercial Drive and Main Street to small businesses serving late-night comfort food in Chinatown and South Vancouver, residents continue to show up for one another despite rising costs and relentless drizzle. Community organizations in the Downtown Eastside and along Hastings Street are also reminding neighbors of the power of empathy, volunteerism, and local mutual aid as temperatures dip overnight.
+
+That wraps up tonight's Raincouver or Shine Evening Briefing. Stay warm, stay dry, look out for your neighbors, and we will see you right back here tomorrow evening. Goodnight, Vancouver.`,
+
+      sports: `Good evening, sports fans, and welcome to the Studio 604 Canucks & Coastal Sports Briefing. The towels are stacked high near Rogers Arena tonight as Vancouver navigates a thrilling, high-stakes stretch across hockey, soccer, and football.
+
+We lead with the Vancouver Canucks, who have placed renewed emphasis on neutral-zone structure, goaltending composure, and quick-strike transition play this week. With divisional matchups carrying double the weight in the standings, coaching staff highlighted the importance of winning wall battles in the defensive zone and turning disciplined penalty kills into momentum shifts. Meanwhile, downtown bars along Granville, Robson, and Main Street continue to pack in blue-and-green jerseys on game nights, proving once again that few cities ride the hockey rollercoaster quite like Vancouver.
+
+Down Highway 1 in the Fraser Valley, the Abbotsford Canucks remain a vital pipeline for the organization. Young forwards and puck-moving defenders are earning valuable special-teams minutes in the AHL, keeping the parent club's injury depth strong heading into the second half of the calendar.
+
+Across the street at BC Place, Vancouver Whitecaps FC supporters are energized by ongoing roster evaluation and tactical refinement ahead of upcoming continental and league play. Scouts and analysts have focused heavily on midfield pressing intensity and set-piece execution—two areas expected to define the club's home-field edge under the iconic roof.
+
+Rounding out tonight's report, the BC Lions continue sharpening their offseason blueprint with an eye on explosive passing plays and aggressive defensive-line pressure. Add in packed weekend action at Thunderbird Sports Centre and community pitch matches across Burnaby's Swangard Stadium, and it is clear that Metro Vancouver's athletic spirit shines rain or shine. That's your sports update—keep those towels ready, Vancouver.`,
+
+      weather: `Good evening from the Raincouver Weather & Atmospheric River Desk. If you stepped outside today and felt like you were walking through a politely misted rainforest exhibit, rest assured—our Pacific Northwest atmosphere is operating exactly as advertised.
+
+Satellite telemetry over the eastern Pacific shows a classic conveyor belt of subtropical moisture curving directly toward Vancouver Island and the Lower Mainland. As these clouds slam into the Coast Mountains, orographic lift wrings out steady rainfall across North Vancouver, West Vancouver, and Burnaby Mountain, while the downtown core and East Van cycle between light drizzle and brief, dramatic downpours.
+
+For outdoor enthusiasts, this persistent moisture pattern brings silver linings above the freezing level. Grouse, Cypress, and Seymour mountains are stacking fresh alpine snowpack, keeping winter sports conditions lively while buffering our regional watersheds for next summer. Along the seawall, gusty onshore winds are making English Bay and Spanish Banks ideal for dramatic storm-watching—provided you anchor your hood and leave fragile dollar-store umbrellas at home.
+
+Looking ahead over the next seventy-two hours, expect overnight lows hovering steadily in the mid-single digits, humidity levels comfortably camped above eighty-five percent, and a tantalizing chance of a twenty-minute sunbreak that will immediately cause half the city to rush onto patios wearing sunglasses. Until then, check your storm drains, wear your best waterproof boots, and embrace the cozy glow of Vancouver's rainy season.`,
+
+      transit: `Good evening, commuters and urban planners, and welcome to the Raincouver Housing & Transit Desk. Tonight we examine the twin forces shaping daily life across Metro Vancouver: getting around the region smoothly and building enough homes for the people who love living here.
+
+At City Hall and across the Broadway corridor, crews continue steady progress on major transit infrastructure designed to relieve congestion on one of North America's busiest bus routes. Neighborhood business associations along Broadway, Main Street, and Mount Pleasant have renewed calls for creative local shopping campaigns to support independent cafes and bakeries while street-level detours remain active.
+
+Meanwhile, TransLink reports resilient ridership across the Expo, Millennium, and Canada Lines, as well as the ever-scenic SeaBus crossing between Waterfront Station and Lonsdale Quay. Commuters are encouraged to keep Compass Cards topped up and check evening platform advisories as preventative track maintenance and drainage upgrades roll out before peak storms intensify.
+
+On the housing front, council chambers remain lively with debate over multiplex zoning, rental protections, and green-space access near rapid transit hubs. Advocates across East Van, South Van, and Chinatown emphasize that sustainable growth means pairing new housing density with parks, libraries, childcare spaces, and thriving cultural storefronts. It is a balancing act unique to a city framed by ocean and mountains—and one we will keep tracking closely right here on Raincouver or Shine.`
+    };
+
+    document.querySelectorAll('.topic-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.topic-btn').forEach((b) => {
+          b.style.background = 'transparent';
+          b.style.color = 'inherit';
+        });
+        btn.style.background = '#FFD700';
+        btn.style.color = '#301934';
+        activeBriefingTopic = btn.dataset.topic;
+        showToast(`Anchor desk set to: ${btn.textContent.trim()}`);
+      });
+    });
+
+    function updateModeBadge() {
+      const key = localStorage.getItem('raincouver_gemini_key');
+      if (key) {
+        modeBadge.innerHTML = 'Mode: <span style="color:#34d399;">Gemini 2.5 Flash Live</span>';
+      } else {
+        modeBadge.innerHTML = 'Mode: <span style="color:#FFD700;">Heuristic AI Anchor (No Key Needed)</span>';
+      }
+    }
+
+    const storedKey = localStorage.getItem('raincouver_gemini_key') || '';
+    if (storedKey) keyInput.value = storedKey;
+    updateModeBadge();
+
+    toggleKeyBtn.addEventListener('click', () => {
+      const isPass = keyInput.type === 'password';
+      keyInput.type = isPass ? 'text' : 'password';
+      toggleKeyBtn.textContent = isPass ? 'Hide' : 'Show';
+    });
+
+    saveKeyBtn.addEventListener('click', () => {
+      const val = keyInput.value.trim();
+      if (val) {
+        localStorage.setItem('raincouver_gemini_key', val);
+        showToast('Gemini API key saved locally in your browser!');
+      } else {
+        localStorage.removeItem('raincouver_gemini_key');
+        showToast('Key cleared. Switched back to Heuristic AI Anchor Mode.');
+      }
+      updateModeBadge();
+    });
+
+    function renderBriefingText(text, sourceLabel) {
+      const cleaned = text.trim();
+      const words = cleaned.split(/\s+/).filter(Boolean).length;
+      const paragraphs = cleaned.split(/\n\s*\n/).filter(Boolean);
+
+      briefingOutput.innerHTML = paragraphs
+        .map((p) => `<p class="leading-relaxed">${p.replace(/\n/g, ' ')}</p>`)
+        .join('');
+
+      briefingWordcount.textContent = `${words} Words`;
+      briefingTimestamp.textContent = `Broadcast: ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      briefingSource.textContent = `Source: ${sourceLabel}`;
+    }
+
+    generateBriefingBtn.addEventListener('click', async () => {
+      const apiKey = localStorage.getItem('raincouver_gemini_key');
+      const originalLabel = generateBriefingBtn.textContent;
+      generateBriefingBtn.disabled = true;
+      generateBriefingBtn.textContent = '📡 Broadcasting...';
+
+      if (!apiKey) {
+        const text = heuristicBriefings[activeBriefingTopic] || heuristicBriefings.evening;
+        setTimeout(() => {
+          renderBriefingText(text, 'Heuristic AI Anchor (No Key Needed)');
+          generateBriefingBtn.disabled = false;
+          generateBriefingBtn.textContent = originalLabel;
+          showToast('500-word Heuristic AI briefing ready!');
+        }, 350);
+        return;
+      }
+
+      try {
+        const prompt = `You are a sharp, warm evening news anchor in Vancouver, BC broadcasting from Studio 604. Write a ~500-word news briefing focused on "${activeBriefingTopic}" covering Vancouver municipal/BC government, weather, local sports (Canucks, Whitecaps, BC Lions), and community updates. Keep it clear, engaging, and well-structured in 4-5 paragraphs.`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        if (!res.ok) throw new Error('Gemini API error');
+        const data = await res.json();
+        const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!aiText) throw new Error('Empty AI response');
+        renderBriefingText(aiText, 'Gemini 2.5 Flash Live');
+        showToast('Live Gemini 2.5 Flash briefing generated!');
+      } catch (err) {
+        renderBriefingText(heuristicBriefings[activeBriefingTopic] || heuristicBriefings.evening, 'Heuristic AI Fallback');
+        showToast('Gemini API unavailable—switched to Heuristic AI Anchor.');
+      } finally {
+        generateBriefingBtn.disabled = false;
+        generateBriefingBtn.textContent = originalLabel;
+      }
+    });
+
+    const translinkKeyInput = document.getElementById('translink-key-input');
+    const saveTranslinkBtn = document.getElementById('save-translink-btn');
+    const transitSourceLabel = document.getElementById('transit-source-label');
+    const savedTranslinkKey = localStorage.getItem('raincouver_translink_key') || '';
+    if (savedTranslinkKey) translinkKeyInput.value = savedTranslinkKey;
+
+    saveTranslinkBtn.addEventListener('click', () => {
+      const k = translinkKeyInput.value.trim();
+      if (k) {
+        localStorage.setItem('raincouver_translink_key', k);
+        showToast('TransLink RTTI API key saved locally!');
+      } else {
+        localStorage.removeItem('raincouver_translink_key');
+        showToast('TransLink key cleared. Using schedule-aware mode.');
+      }
+      fetchLiveTransit();
+    });
+
+    function getScheduleAwareTransit() {
+      const hr = new Date().getHours();
+      const isPeak = (hr >= 7 && hr <= 9) || (hr >= 15 && hr <= 18);
+      const isLate = hr >= 22 || hr < 5;
+      const skyFreq = isPeak ? 'Every 2–3 min' : isLate ? 'Every 6–8 min' : 'Every 3–5 min';
+      const busFreq = isPeak ? 'Every 4 min (Busy)' : isLate ? 'Every 15 min' : 'Every 7–10 min';
+      const seaFreq = isPeak ? 'Every 10 min' : isLate ? 'Every 30 min' : 'Every 15 min';
+      return [
+        { line: 'Expo Line', status: isPeak ? 'Peak Freq' : 'On Time', color: '#34d399', detail: `Waterfront ↔ King George • ${skyFreq}` },
+        { line: 'Millennium Line', status: 'On Time', color: '#34d399', detail: `VCC-Clark ↔ Lafarge Lake • ${skyFreq}` },
+        { line: 'Canada Line', status: 'On Time', color: '#34d399', detail: `YVR / Richmond ↔ Waterfront • ${skyFreq}` },
+        { line: 'SeaBus Crossing', status: 'Active', color: '#FFD700', detail: `Waterfront ↔ Lonsdale Quay • ${seaFreq}` },
+        { line: '99 B-Line (Broadway)', status: isPeak ? 'Heavy Load' : 'Moving Fast', color: isPeak ? '#FF8C00' : '#34d399', detail: `Commercial-Broadway ↔ UBC • ${busFreq}` }
+      ];
+    }
+
+    function renderTransitRows(routes) {
+      const list = document.getElementById('transit-list');
+      list.innerHTML = routes
+        .map((r) => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-black/30 border border-white/10">
+            <div class="min-w-0 pr-2">
+              <div class="font-bold text-white truncate">${r.line}</div>
+              <div class="text-[11px] opacity-75 truncate">${r.detail}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase shrink-0" style="color:${r.color}; border:1px solid ${r.color};">${r.status}</span>
+          </div>
+        `).join('');
+    }
+
+    async function fetchLiveTransit() {
+      const key = localStorage.getItem('raincouver_translink_key');
+      const fallbackRoutes = getScheduleAwareTransit();
+      if (!key) {
+        transitSourceLabel.textContent = `Mode: Schedule-Aware Telemetry • Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        renderTransitRows(fallbackRoutes);
+        return;
+      }
+
+      transitSourceLabel.textContent = 'Connecting to TransLink RTTI API...';
+      try {
+        // Real TransLink RTTI v1 endpoint for active buses on 99 B-Line & live status
+        const res = await fetch(`https://api.translink.ca/rttiapi/v1/buses?apikey=${encodeURIComponent(key)}&routeNo=099`, {
+          headers: { Accept: 'application/json' }
+        });
+        if (!res.ok) throw new Error('TransLink API error or CORS');
+        const buses = await res.json();
+        const activeCount = Array.isArray(buses) ? buses.length : 0;
+        fallbackRoutes[4] = {
+          line: '99 B-Line (Broadway)',
+          status: activeCount > 0 ? `${activeCount} Live Buses` : 'Active',
+          color: '#34d399',
+          detail: 'Live GPS Feed via TransLink RTTI v1'
+        };
+        transitSourceLabel.textContent = `Mode: Live TransLink RTTI • Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        renderTransitRows(fallbackRoutes);
+        showToast(`Live TransLink feed updated (${activeCount} active 99 B-Line buses)`);
+      } catch (err) {
+        transitSourceLabel.textContent = `Mode: Schedule Fallback (CORS/Key) • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        renderTransitRows(fallbackRoutes);
+      }
+    }
+
+    fetchLiveTransit();
+    document.getElementById('refresh-transit-btn').addEventListener('click', () => {
+      fetchLiveTransit();
+      showToast('Refreshing TransLink transit pulse...');
+    });
+
+    const slangMap = {
+      'Raincouver': 'Endearing term for Vancouver between October and June when the clouds treat us like houseplants.',
+      'The Drive': 'Commercial Drive in East Van—famous for patios, espresso, murals, and eccentric charm.',
+      'Grouse Grind': '"Mother Nature\'s Stairmaster"—2,830 vertical steps locals pretend to enjoy for fun.',
+      'DTES': 'Downtown Eastside—Vancouver\'s historic, resilient core deserving empathy and community care.',
+      'SeaBus': 'The scenic harbour ferry that feels like a mini-cruise on a regular transit fare.'
+    };
+    const slangButtons = document.getElementById('slang-buttons');
+    const slangOutput = document.getElementById('slang-output');
+    Object.entries(slangMap).forEach(([term, def]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'px-3 py-1.5 rounded-full text-xs font-bold border border-[#FFD700]/50 hover:bg-[#FFD700] hover:text-[#301934] transition';
+      btn.textContent = term;
+      btn.addEventListener('click', () => {
+        slangOutput.innerHTML = `<strong style="color:#FFD700;">${term}:</strong> ${def}`;
+      });
+      slangButtons.appendChild(btn);
+    });
+
+    // -----------------------------------------
+    // 5. Interactive Leaflet.js Map (85 Locations: 50 Secret, 20 Tourism, 5 Sports, 10 Food)
+    // -----------------------------------------
+    // 5. Interactive Leaflet.js Map (75 Locations: 50 Secret, 20 Tourism, 5 Sports)
+    // -----------------------------------------
+    // 5. Interactive Leaflet.js Map (100 Categorized Locations)
+    // -----------------------------------------
+    const map = L.map('vancouver-map').setView([49.275, -123.115], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors | Raincouver 100-Spot Map'
+    }).addTo(map);
+
+    const localSecrets = [
+      { name: 'Alley Oop Pink Lane', coords: [49.2823, -123.1128], category: 'secret', desc: 'Bright pink-and-yellow hidden laneway with a basketball hoop downtown.' },
+      { name: 'Dude Chilling Park', coords: [49.2640, -123.0952], category: 'secret', desc: 'Mount Pleasant park famous for its laid-back wooden sign.' },
+      { name: 'Main Street Alley Murals', coords: [49.2625, -123.1012], category: 'secret', desc: 'Secret back-alley gallery from the Vancouver Mural Festival.' },
+      { name: 'Strathcona Secret Garden', coords: [49.2775, -123.0842], category: 'secret', desc: 'Lush community-tended lanes lined with Victorian cottages.' },
+      { name: 'Yaletown Heritage Brick Alley', coords: [49.2756, -123.1202], category: 'secret', desc: 'Cobbled loading-dock passage lit with warm string lights.' },
+      { name: 'Mount Pleasant Brewery Lane', coords: [49.2662, -123.1045], category: 'secret', desc: 'Hidden patio route linking four local craft taprooms.' },
+      { name: 'Fraserhood Late-Night Taco Alley', coords: [49.2498, -123.0902], category: 'secret', desc: 'Warm lights, sizzling tortillas, and zero pretension.' },
+      { name: 'Cedar Cottage Lantern Alley', coords: [49.2558, -123.0762], category: 'secret', desc: 'Artistic East Van block filled with painted garage doors.' },
+      { name: 'Victoria Drive Noodle Nook', coords: [49.2478, -123.0655], category: 'secret', desc: 'Cash-only comfort bowl haven beloved by locals.' },
+      { name: 'Railtown Coffee Roastery Deck', coords: [49.2828, -123.0895], category: 'secret', desc: 'Industrial-chic espresso hideout near the waterfront.' },
+      { name: 'Cambie Heritage Overlook', coords: [49.2471, -123.1155], category: 'secret', desc: 'Under-the-radar hill view pointing straight toward downtown.' },
+      { name: 'Sunburst Lookout Point', coords: [49.2402, -123.0588], category: 'secret', desc: 'Local cyclist pit-stop with hidden city panoramas.' },
+      { name: 'Hastings Mill Store Shoreline', coords: [49.2722, -123.1885], category: 'secret', desc: 'Vancouver\'s oldest building tucked beside a peaceful beach.' },
+      { name: 'New Brighton Pier Bench', coords: [49.2889, -123.0365], category: 'secret', desc: 'Quiet industrial-meets-ocean breeze spot in East Van.' },
+      { name: 'Trout Lake South Dock', coords: [49.2546, -123.0658], category: 'secret', desc: 'Quiet corner of John Hendry Park ideal for morning coffee.' },
+      { name: 'Chinatown Hidden Tea Room', coords: [49.2791, -123.1021], category: 'secret', desc: 'Quiet oolong sanctuary tucked behind classic neon signs.' },
+      { name: 'Kerrisdale Train Track Walk', coords: [49.2338, -123.1558], category: 'secret', desc: 'Arbutus Greenway stretch lined with wildflowers in spring.' },
+      { name: 'East Van Cross Viewpoint', coords: [49.2669, -123.0695], category: 'secret', desc: 'Best street-level photo angle of the glowing Ken Lum monument.' },
+      { name: 'Grandview Cut Bridge', coords: [49.2634, -123.0715], category: 'secret', desc: 'SkyTrain canyon lookout framed by cherry blossoms in April.' },
+      { name: 'Blenheim Secret Orchard', coords: [49.2512, -123.1815], category: 'secret', desc: 'Tiny neighborhood fruit-tree pocket off the beaten path.' },
+      { name: 'Phnom Penh (Chinatown)', coords: [49.2785, -123.0985], category: 'secret', desc: 'Legendary garlic chicken wings and butter beef institution.' },
+      { name: 'La Casa Gelato (East Van)', coords: [49.2712, -123.0815], category: 'secret', desc: 'Unmistakable pink building with 238 rotating gelato flavours.' },
+      { name: 'DownLow Chicken Shack', coords: [49.2762, -123.0695], category: 'secret', desc: 'Fiery Nashville-style hot chicken on Commercial Drive.' },
+      { name: 'New Town Bakery (Chinatown)', coords: [49.2798, -123.1008], category: 'secret', desc: 'Famous steamed pork buns and apple tarts since 1980.' },
+      { name: 'Maruhachi Ramen (Main St)', coords: [49.2598, -123.1011], category: 'secret', desc: 'Velvety chicken paitan broth in the heart of Mount Pleasant.' }
+    ];
+
+    const tourismLocations = [
+      { name: 'Stanley Park', coords: [49.3043, -123.1443], category: 'tourism', desc: '1,000-acre urban rainforest oasis framed by the famous Seawall.' },
+      { name: 'Capilano Suspension Bridge', coords: [49.3429, -123.1149], category: 'tourism', desc: 'Iconic swaying bridge high above the Capilano River canyon.' },
+      { name: 'Granville Island Public Market', coords: [49.2724, -123.1351], category: 'tourism', desc: 'Artisans, doughnuts, chowder, and aggressive seagulls.' },
+      { name: 'Gastown Steam Clock', coords: [49.2844, -123.1089], category: 'tourism', desc: 'Whistles every 15 minutes while tourists take 400 photos.' },
+      { name: 'Science World', coords: [49.2734, -123.1038], category: 'tourism', desc: 'The glowing geodesic dome watching over False Creek.' },
+      { name: 'Queen Elizabeth Park', coords: [49.2418, -123.1126], category: 'tourism', desc: 'Highest point in Vancouver with Bloedel Conservatory views.' },
+      { name: 'Vancouver Art Gallery', coords: [49.2830, -123.1205], category: 'tourism', desc: 'Historic courthouse turned cultural hub on Robson Square.' },
+      { name: 'Canada Place', coords: [49.2888, -123.1111], category: 'tourism', desc: 'Iconic white sails pier overlooking Burrard Inlet.' },
+      { name: 'English Bay Beach', coords: [49.2863, -123.1436], category: 'tourism', desc: 'Prime sunset-watching beach in the heart of the West End.' },
+      { name: 'Wreck Beach', coords: [49.2623, -123.2616], category: 'tourism', desc: 'Famous cliffside beach below UBC with unbeatable sunsets.' },
+      { name: 'Grouse Mountain', coords: [49.3712, -123.0994], category: 'tourism', desc: 'Skiing, grizzly bears, and the legendary Grouse Grind.' },
+      { name: 'Lighthouse Park', coords: [49.3316, -123.2643], category: 'tourism', desc: 'Ancient coastal cedars and dramatic West Van granite cliffs.' },
+      { name: 'Lynn Canyon Suspension Bridge', coords: [49.3442, -123.0180], category: 'tourism', desc: 'Free, lush suspension bridge and emerald canyon pools.' },
+      { name: 'Dr. Sun Yat-Sen Classical Chinese Garden', coords: [49.2797, -123.1039], category: 'tourism', desc: 'Tranquil Ming-dynasty-style garden in Chinatown.' },
+      { name: 'Museum of Anthropology (UBC)', coords: [49.2695, -123.2594], category: 'tourism', desc: 'World-renowned Indigenous art and Pacific Northwest collections.' },
+      { name: 'Coal Harbour Seawall', coords: [49.2912, -123.1245], category: 'tourism', desc: 'Floatplanes taking off right beside sleek glass towers.' },
+      { name: 'Jericho Beach', coords: [49.2720, -123.1965], category: 'tourism', desc: 'Wide sandy beach with panoramic downtown skyline views.' },
+      { name: 'Commercial Drive', coords: [49.2712, -123.0695], category: 'tourism', desc: 'Little Italy roots, patios, indie shops, and vibrant energy.' },
+      { name: 'Robson Street', coords: [49.2836, -123.1235], category: 'tourism', desc: 'Bustling shopping corridor lined with global cafes and ramen.' },
+      { name: 'Kitsilano Beach', coords: [49.2744, -123.1536], category: 'tourism', desc: 'Volleyball courts, saltwater pool, and mountain views.' }
+    ];
+
+    const sportsLocations = [
+      { name: 'Rogers Arena', coords: [49.2778, -123.1089], category: 'sports', desc: 'Home of the Vancouver Canucks (NHL). Loudest towel-waving barn on the coast.' },
+      { name: 'BC Place Stadium', coords: [49.2768, -123.1120], category: 'sports', desc: 'Home of Vancouver Whitecaps FC (MLS) and BC Lions (CFL) under the iconic roof.' },
+      { name: 'Pacific Coliseum', coords: [49.2856, -123.0422], category: 'sports', desc: 'Historic Hastings Park arena with legendary hockey and concert nostalgia.' },
+      { name: 'Doug Mitchell Thunderbird Sports Centre', coords: [49.2602, -123.2416], category: 'sports', desc: 'UBC campus ice arena hosting Thunderbirds hockey and Olympic memories.' },
+      { name: 'Swangard Stadium', coords: [49.2305, -123.0209], category: 'sports', desc: 'Classic Burnaby Central Park stadium for soccer, track, and community athletics.' },
+      { name: 'Nat Bailey Stadium', coords: [49.2431, -123.1066], category: 'sports', desc: 'Beloved heritage ballpark home to the Vancouver Canadians baseball club.' },
+      { name: 'Kitsilano Pool & Courts', coords: [49.2738, -123.1552], category: 'sports', desc: 'Massive oceanfront saltwater pool and competitive beach volleyball courts.' },
+      { name: 'Hillcrest Community Centre Rink', coords: [49.2442, -123.1078], category: 'sports', desc: 'Olympic curling legacy venue turned vibrant civic ice & aquatic hub.' },
+      { name: 'Hastings Racecourse', coords: [49.2878, -123.0439], category: 'sports', desc: 'Thoroughbred track framed by sweeping North Shore mountain views.' },
+      { name: 'Empire Field (Hastings Park)', coords: [49.2836, -123.0405], category: 'sports', desc: 'Historic football ground now offering community turf pitches and running track.' }
+    ];
+
+    const hideawayLocations = [
+      { name: 'Crab Park Pier', coords: [49.2845, -123.1014], category: 'hideaway', desc: 'Quiet waterfront beach with raw port cranes and North Shore views.' },
+      { name: 'Third Beach Sunset Logs', coords: [49.3025, -123.1558], category: 'hideaway', desc: 'Calm Stanley Park cove for drum circles and golden hour.' },
+      { name: 'Cates Park Hidden Cove', coords: [49.3019, -122.9565], category: 'hideaway', desc: 'Peaceful North Van shoreline away from the tourist crowds.' },
+      { name: 'Everett Crowley Forest Loop', coords: [49.2145, -123.0398], category: 'hideaway', desc: 'South Van secret dog-friendly forest trail with quiet clearings.' },
+      { name: 'Fraser River Park Boardwalk', coords: [49.2089, -123.1332], category: 'hideaway', desc: 'Serene tidal river boardwalk overlooking tugboats and marshes.' },
+      { name: 'Slocan Park Secret Orchard', coords: [49.2442, -123.0496], category: 'hideaway', desc: 'Quiet East Van pocket beside the SkyTrain corridor.' },
+      { name: 'Barnet Marine Park Lookout', coords: [49.2916, -122.9278], category: 'hideaway', desc: 'Quiet inlet shoreline perfect for crabbing and sunset walks.' },
+      { name: 'Quarry Rock Dawn Trail', coords: [49.3292, -122.9482], category: 'hideaway', desc: 'Beat the crowds at sunrise for sweeping Deep Cove views.' },
+      { name: 'Falaise Park Quiet Bench', coords: [49.2581, -123.0315], category: 'hideaway', desc: 'Neighbourhood hilltop nook with surprisingly big views.' },
+      { name: 'Vanier Park Kite Field', coords: [49.2771, -123.1449], category: 'hideaway', desc: 'Breezy grassy peninsula overlooking False Creek mouth.' },
+      { name: 'Maple Grove Secret Pool', coords: [49.2225, -123.1618], category: 'hideaway', desc: 'Tucked-away Kerrisdale park surrounded by towering maples.' },
+      { name: 'Renfrew Ravine Creek Path', coords: [49.2485, -123.0442], category: 'hideaway', desc: 'Hidden urban ravine transformed into a lantern-walk trail.' },
+      { name: 'West End Rose Garden Nook', coords: [49.2875, -123.1382], category: 'hideaway', desc: 'Fragrant courtyard tucked two blocks off Denman Street.' },
+      { name: 'False Creek Ferry Quiet Dock', coords: [49.2715, -123.1275], category: 'hideaway', desc: 'Tiny wooden landing with front-row reflections at dusk.' },
+      { name: 'Olympic Village Bird Sanctuary', coords: [49.2708, -123.1095], category: 'hideaway', desc: 'Hinged habitat island drawing herons and kingfishers.' },
+      { name: 'Lonsdale Quay Rooftop Nook', coords: [49.3105, -123.0818], category: 'hideaway', desc: 'Unobstructed skyline angle looking straight across Burrard Inlet.' },
+      { name: 'Killarney Creek Secret Bridge', coords: [49.2248, -123.0445], category: 'hideaway', desc: 'Quiet wooden crossing framed by ferns and cedars.' },
+      { name: 'Champlain Heights Forest Cut', coords: [49.2162, -123.0315], category: 'hideaway', desc: 'Secluded mossy trail network hidden in Southeast Van.' },
+      { name: 'Point Grey Cliff Steps', coords: [49.2728, -123.2182], category: 'hideaway', desc: 'Quiet wooden stair descent toward calm tide pools.' },
+      { name: 'Spanish Banks Low-Tide Flats', coords: [49.2770, -123.2165], category: 'hideaway', desc: 'Walk half a kilometre out toward the horizon at low tide.' },
+      { name: 'Nitobe Memorial Garden', coords: [49.2666, -123.2598], category: 'hideaway', desc: 'Ultra-peaceful traditional Japanese strolling garden at UBC.' },
+      { name: 'VanDusen Hedge Maze', coords: [49.2392, -123.1322], category: 'hideaway', desc: 'Whimsical cedar maze tucked inside the botanical garden.' },
+      { name: 'Musqueam Park Quiet Trail', coords: [49.2285, -123.1985], category: 'hideaway', desc: 'Lush temperate rainforest walk near the Fraser estuary.' },
+      { name: 'Whytecliff Park Bluff', coords: [49.3728, -123.2925], category: 'hideaway', desc: 'Rocky West Van headland ideal for dramatic storm watching.' },
+      { name: 'Burnaby Mountain Rose Garden', coords: [49.2812, -122.9315], category: 'hideaway', desc: 'Sweeping western sunset bench above the Burrard Inlet fog.' }
+    ];
+
+    const musicLocations = [
+      { name: 'Commodore Ballroom', coords: [49.2805, -123.1206], category: 'music', desc: 'Legendary sprung dance floor hosting iconic rock, indie, and hip-hop shows.' },
+      { name: 'Orpheum Theatre', coords: [49.2801, -123.1201], category: 'music', desc: 'Opulent 1927 theatre home to the Vancouver Symphony Orchestra.' },
+      { name: 'Queen Elizabeth Theatre', coords: [49.2799, -123.1125], category: 'music', desc: 'Grand civic auditorium for touring concerts, opera, and Broadway.' },
+      { name: 'Vogue Theatre', coords: [49.2797, -123.1213], category: 'music', desc: 'Classic neon-marquee Granville Street venue with vibrant live energy.' },
+      { name: 'The Biltmore Cabaret', coords: [49.2606, -123.1008], category: 'music', desc: 'Beloved East Van basement club for indie bands and late-night DJs.' },
+      { name: 'Fox Cabaret', coords: [49.2649, -123.1009], category: 'music', desc: 'Retro theatre turned Mount Pleasant indie rock and dance staple.' },
+      { name: 'Rickshaw Theatre', coords: [49.2814, -123.0982], category: 'music', desc: 'High-voltage Hastings Street punk, metal, and touring alternative room.' },
+      { name: 'The Pearl', coords: [49.2809, -123.1209], category: 'music', desc: 'Intimate Granville Street room for booming sound and live touring acts.' },
+      { name: 'Fortune Sound Club', coords: [49.2799, -123.1012], category: 'music', desc: 'Chinatown hip-hop, electronic, and late-night dancefloor favorite.' },
+      { name: 'Guilt & Company', coords: [49.2834, -123.1069], category: 'music', desc: 'Underground Gastown cavern with nightly live jazz, soul, and acoustic sets.' },
+      { name: 'The Roxy Cabaret', coords: [49.2794, -123.1217], category: 'music', desc: 'Late-night live cover bands keeping Granville Street singing past 2 AM.' },
+      { name: 'Hollywood Theatre', coords: [49.2642, -123.1738], category: 'music', desc: 'Restored Art Deco Kitsilano hall for concerts and curated nights.' },
+      { name: 'The Wise Hall', coords: [49.2672, -123.0668], category: 'music', desc: 'Historic East Van community hall hosting folk, punk, and vinyl nights.' },
+      { name: 'Red Cat Records', coords: [49.2468, -123.1014], category: 'music', desc: 'Essential Main Street independent vinyl shop with rare local pressings.' },
+      { name: 'Neptoon Records', coords: [49.2535, -123.1013], category: 'music', desc: 'Vancouver\'s oldest indie record store overflowing with classic crates.' },
+      { name: 'Beat Street Records', coords: [49.2825, -123.1095], category: 'music', desc: 'Downtown hip-hop, funk, soul, and DJ gear treasure trove.' },
+      { name: 'Audiopile Records', coords: [49.2665, -123.0695], category: 'music', desc: 'Commercial Drive vinyl sanctuary packed with punk, jazz, and rock gems.' },
+      { name: 'Zul Records', coords: [49.2638, -123.0698], category: 'music', desc: 'East Van crate-digger stop for indie, soul, and classic LPs.' },
+      { name: 'Malkin Bowl (Stanley Park)', coords: [49.2995, -123.1338], category: 'music', desc: 'Open-air cedar amphitheatre for summer concerts under the stars.' },
+      { name: 'Kingsway Hidden Karaoke Lounge', coords: [49.2449, -123.0728], category: 'music', desc: 'Late-night neon rooms echoing with 90s power ballads.' }
+    ];
+
+    const mapPoints = [...localSecrets, ...tourismLocations, ...sportsLocations, ...hideawayLocations, ...musicLocations];
+    const markerLayer = L.layerGroup().addTo(map);
+    const sidebarList = document.getElementById('map-sidebar-list');
+    const mapCountLabel = document.getElementById('map-count-label');
+    const mapSearchInput = document.getElementById('map-search-input');
+
+    let currentFilter = 'all';
+    const markerByName = {};
+
+    function getCategoryColor(cat) {
+      if (cat === 'sports') return '#00843D';
+      if (cat === 'tourism') return '#FF8C00';
+      if (cat === 'hideaway') return '#0ea5e9';
+      if (cat === 'music') return '#FFD700';
+      return '#7c3aed';
+    }
+
+    function renderMapAndList() {
+      markerLayer.clearLayers();
+      sidebarList.innerHTML = '';
+      const q = (mapSearchInput.value || '').trim().toLowerCase();
+
+      const filtered = mapPoints.filter((p) => {
+        const matchCat = currentFilter === 'all' || p.category === currentFilter;
+        const matchSearch = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      mapCountLabel.textContent = `Showing ${filtered.length} of ${mapPoints.length} locations`;
+
+      filtered.forEach((p) => {
+        const color = getCategoryColor(p.category);
+        const marker = L.circleMarker(p.coords, {
+          radius: p.category === 'sports' ? 10 : p.category === 'tourism' ? 9 : 7,
+          fillColor: color,
+          color: '#ffffff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.92
+        }).addTo(markerLayer);
+
+        marker.bindPopup(`
+          <div style="min-width:200px;">
+            <div style="font-size:10px; text-transform:uppercase; font-weight:800; letter-spacing:0.06em; color:${color}; margin-bottom:2px;">${p.category}</div>
+            <div style="font-weight:800; color:#FFD700; margin-bottom:4px;">${p.name}</div>
+            <div style="font-size:12px; line-height:1.4;">${p.desc}</div>
+          </div>
+        `);
+
+        markerByName[p.name] = marker;
+
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'clickable-item w-full text-left p-2.5 rounded-xl bg-black/30 hover:bg-white/10 border border-white/10 transition flex items-start gap-2.5';
+        item.innerHTML = `
+          <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background:${color};"></span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${p.name}</div>
+            <div class="text-[11px] opacity-70 truncate">${p.desc}</div>
+          </div>
+        `;
+        item.addEventListener('click', () => {
+          map.flyTo(p.coords, 14, { duration: 0.7 });
+          setTimeout(() => marker.openPopup(), 450);
+        });
+        sidebarList.appendChild(item);
+      });
+    }
+
+    renderMapAndList();
+    mapSearchInput.addEventListener('input', renderMapAndList);
+
+    document.querySelectorAll('.map-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.map-filter-btn').forEach((b) => {
+          b.style.background = 'transparent';
+          b.style.color = 'inherit';
+        });
+        btn.style.background = '#FFD700';
+        btn.style.color = '#301934';
+        currentFilter = btn.dataset.filter;
+        renderMapAndList();
+      });
+    });
+
+    // Ensure Leaflet renders tiles sharply after layout/resize
+    window.addEventListener('load', () => setTimeout(() => map.invalidateSize(), 200));
+    window.addEventListener('resize', () => map.invalidateSize());
+  </script>
+</body>
+</html>
